@@ -3,7 +3,8 @@
 
 **kALIDEV-TRACK** is a desktop application built with Python and PySide6 designed to help developers track the progress of their software projects and tasks. It provides a clean, user-friendly interface to manage, view, and organize your workflows efficiently without relying on a web browser.
 
-![Working Image](./app/resources/icons/working_image.png)
+<img width="1366" height="768" alt="working_image" src="https://github.com/user-attachments/assets/ebf2e28f-d4d0-4b4c-9d3d-83eadc627a57" />
+
 
 ## Features
 

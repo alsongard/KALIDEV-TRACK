@@ -40,6 +40,7 @@ class EditSingleProjectView(QWidget):
     """
     closed = Signal() # used to send signal to the parent # used for styling the QStledButton | Other tasks
     # rerun = Signal()
+    to_delete = Signal() # to_delete Signal is emitted when a project is deleted 
     def __init__(self, projectName):
         """
 
@@ -267,6 +268,7 @@ class EditSingleProjectView(QWidget):
                     "Project has been deleted successfully"
                 )
 
+                self.to_delete.emit()
             else:
                 QMessageBox.information(
                     self, 

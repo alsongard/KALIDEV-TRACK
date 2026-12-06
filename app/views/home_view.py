@@ -689,6 +689,7 @@ class HomeAppView(QMainWindow):
 		if self.edit_single_project == None:
 			self.edit_single_project = EditSingleProjectView(name)
 			self.edit_single_project.closed.connect(self.on_open_single_project_editor_run)
+			self.edit_single_project.to_delete.connect(self.handle_to_delete_signal)
 			self.edit_single_project.show()
 		else:
 			self.edit_single_project.close()
@@ -700,6 +701,13 @@ class HomeAppView(QMainWindow):
 		which is fired when an instance of the window EditSingleProject View is closed
 		"""
 		self.edit_single_project= None
+
+	def handle_to_delete_signal(self):
+		"""
+		Method handle_to_delete_signal is used to reload the projects on the HomeTableView 
+		"""
+		self.load_projects()
+
 
 	def get_text_changed_combobox(self, text): 
 		"""

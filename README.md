@@ -157,7 +157,24 @@ Contributions are what make the open-source community such an amazing place to l
 4. Push to the Branch (`git push origin feat/AmazingFeature`)
 5. Open a Pull Request
 
+
 **Project Philosophy:** This project is meant for humans. Please do not submit raw, AI-generated code without thoroughly reviewing, understanding, and adapting it to the project's architecture. 
+
+
+## Acknowledgement
+This project would not have been possible without the incredible open-source community and the wealth of knowledge shared by developers around the world. A massive thank you to the following resources:
+
+### Documentation & Learning
+*   [**PythonGUIs.com**](https://www.pythonguis.com/) – For excellent PySide6 documentation, clear explanations, and great code examples that made building this desktop app a reality.
+*   [**PySide6 Official Documentation**](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/index.html) – The ultimate reference for Qt for Python.
+*   [**PySide6 Blueprints**](https://leanpub.com/read/pyside6blueprints/25-delegates) – For deep dives into advanced Qt concepts like delegates and custom views.
+*   [**Real Python**](https://realpython.com/pyinstaller-python/) – For their comprehensive guide on packaging Python applications with PyInstaller.
+*   [**Python Tutorial**](https://www.pythontutorial.net) & [**RuneBook**](https://runebook.dev) – For general Python reference and tutorials.
+
+### Community & Problem Solving
+*   [**Stack Overflow**](https://stackoverflow.com/) – For solving countless bugs and helping me understand complex code problems.
+*   [**DeepSeek**](https://www.deepseek.com/) – For assistance with reasoning through software architecture, improving code practices, and refining the overall design.
+
 
 ---
 

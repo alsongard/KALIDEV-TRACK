@@ -4,15 +4,18 @@ configManager.py
 Purpose: 
     file configManager.py is used for setting a single instance of ConfigManager
 Depends on:
-    None
+    app.utils.session_manager.SessionManager
 
 """
+from datetime import datetime
 from pathlib import Path
 import logging
 import os
 import traceback
 import sys
 from json import load, dump
+
+from app.utils.session_manager import SessionManager
 
 
 logger = logging.getLogger(__name__)
@@ -104,28 +107,30 @@ class ConfigManager():
             self.create_settings_file()
             
 
-    def create_settings_file(self):
-        """
-        Method create_settings_file is used to create a settings.json file if it does not exist
-        """
-        if self.app_dir.exists():
-            # create file name settings.json
-            if self.settings_path.exists() is False:
-
-                with open(self.settings_path, 'w') as file:
-                    dump(self.settings, file)
-
 
     def save(self) -> bool:
         """
-        Method save is used to write data to settings.json file
+        Method save is used to save settings info and write data to settings.json file
         """
         logger.debug("Method save executed")
         if self.settings_path.exists(): 
             try:
                 with open(self.settings_path, 'w') as file:
-                    dump(self.settings, file)
+                    dump(self.settings_data, file)
                 logger.debug("Data saved successfully")
+
+
+                session_manager = SessionManager()
+                if session_manager.session_data["start_time"] == 0.0:
+                    # get now_timestamp for setting the first time the session will be recorded
+                    now_timestamp = datetime.now().timestamp()
+                    session_manager.session_data["start_time"] = now_timestamp
+
+                # get remember_me for setting expiry
+                if session_manager.session_data["previous_remember_me"] != self.settings_data["remember_me"]: # not equal means they have changed, on installation to ensure proper logic, the app sets remember_me values to 0
+                    remember_me_val = self.settings_data["remember_me"] # new remember value
+                    session_manager.session_data["start_time"] = datetime.now().timestamp() # updates the start_time since remember me has changed
+                    session_manager.save_session_data(remember_me_val)
                 return True
             except Exception as err:
                 full_error_details = traceback.format_exc()

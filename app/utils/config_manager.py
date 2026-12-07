@@ -138,29 +138,49 @@ class ConfigManager():
 
     def get(self, key): 
         """
-        Method get is used to return a value from the self.settings dictionary
+        Method get is used to return a value from the self.settings_data dictionary
 
         - Args:
-            key (string) : a key in self.settings dictionary
+            key (string) : a key in self.settings_data dictionary
         """
-        if self.settings[key] is not None:
-            return self.settings[key]
+        if self.settings_data[key] is not None:
+            return self.settings_data[key]
 
 
     def set(self, key, val) -> bool:
         """
-        Method set is used ot set a value for a key in self.settings dictionary
+        Method set is used ot set a value for a key in self.settings_data dictionary
 
         - Args:
-            key (string) : a key in self.settings dictionary
-            val (string) : a value in self.settings dictionary
+            key (string) : a key in self.settings_data dictionary
+            val (string) : a value in self.settings_data dictionary
 
         Return:
             True: Operation Success
             False: Operation False
         """
-        if self.settings[key] is not None:
-            self.settings[key] = val
+        if self.settings_data[key] is not None:
+            self.settings_data[key] = val
             return True # operation success
         else:
             return False # operation not success
+
+    def get_user_details(self) -> dict:
+        """
+        Method get_user_details is used to retrieve the user details(username and uuid)
+        """
+        user_file = self.config_dir/ "user.json"
+        with open(user_file, "r") as file:
+            user_data = load(file)
+
+        if user_data["user_name"] and user_data["user_id"]:
+            return {
+                "user_name": user_data["user_name"], 
+                "user_id":user_data["user_id"]
+            }
+
+        else:
+            return {
+                "user_name": "uknown", 
+                "user_id": 00
+            }

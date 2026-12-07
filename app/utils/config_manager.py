@@ -75,16 +75,27 @@ class ConfigManager():
             "maximize_window_on_open": "False",
             "mongodb_url": "",
             "model_name": "", 
-            "remember_me": 7
+            "remember_me": 0
         }
 
         # call load() method
         self.load()
 
+
+    def create_settings_file(self):
+        """
+        Method create_settings_file is used to create a settings.json file if it does not exist
+        """
+        # if self.app_dir.exists():
+            # create file name settings.json
+        if self.settings_path.exists() is False:
+
+            with open(self.settings_path, 'w') as file:
+                dump(self.settings_data, file)
     
     def load(self):
         """
-        # Method load is used to read the settings of the application in settings.json and load them to self.settings dictionary
+        # Method load is used to read the settings of the application in settings.json and load them to self.settings_data dictionary
         """
         logger.debug("Method load executed")
 

@@ -101,6 +101,12 @@ class SettingsView(QWidget):
         container_layout.addWidget(ai_config_label)
         container_layout.addWidget(self.ollama_model)
 
+        remember_label = QLabel("Remember me after (days)?")
+        self.remember_me_input = QLineEdit()
+
+        container_layout.addWidget(remember_label)
+        container_layout.addWidget(self.remember_me_input)
+
         export_label = QLabel("Click to Export APP data in json: ")
         exportBtn = QPushButton("Export")
 
@@ -131,6 +137,7 @@ class SettingsView(QWidget):
         maximize_window_setting = self.maximize_window_option.currentText()
         mongo_uri_setting = self.mongo_url_input.text()
         ollama_model_name = self.ollama_model.text()
+        remember_me = int(self.remember_me_input.text())
 
         self.configManager.set("theme", dark_mode_setting)
         self.configManager.set("font_family", "")
@@ -139,6 +146,7 @@ class SettingsView(QWidget):
         self.configManager.set("maximize_window_on_open", maximize_window_setting)
         self.configManager.set("mongodb_url", mongo_uri_setting)
         self.configManager.set("model_name", ollama_model_name)
+        self.configManager.set("remember_me", remember_me)
 
         result = self.configManager.save()
         if result:
@@ -183,9 +191,10 @@ class SettingsView(QWidget):
         else:
             self.maximize_window_option.setCurrentIndex(1)
 
-
+        self.remember_me_input.setText(str(self.configManager.get("remember_me")))
         self.mongo_url_input.setText(self.configManager.get("mongodb_url"))
         self.ollama_model.setText(self.configManager.get("model_name"))
+
 
 
 # app = QApplication([])

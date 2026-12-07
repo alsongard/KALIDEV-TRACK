@@ -31,7 +31,7 @@ class ConfigManager():
             cls: this represent the class itself
         """
         if cls._instance is None:
-            # assign instance the class itselft
+            # assign instance the class itself
             cls._instance = super(ConfigManager, cls).__new__(cls)
             # call __init__config
             cls._instance._init_config()
@@ -41,13 +41,13 @@ class ConfigManager():
     def _init_config(self):
         """
         Method _init_config is use to set the path for file: settings.json
-        Then sets self.settings with default values used for the application
+        Then sets self.settings_data with default values used for the application
         and calls the method load()
         """
         # Setup the app directory path  
         if getattr(sys, 'frozen', False):
             # Running  in a Pyinstaller bundle
-            self.app_dir = Path(sys._MEIPASS)
+            self.app_dir = Path(sys._MEIPASS) # temporary folder used in pyinstaller
             logger.debug("Running in Pyinstaller bundle")
         else:
             # Running in normal Python environment
@@ -67,7 +67,7 @@ class ConfigManager():
         self.settings_path =  self.config_dir /"setting.json" # or f"{self.app_dir}/settings.json" but this would change logic
         logger.debug("setting filepath: %s", self.settings_path)
 
-        self.settings = {
+        self.settings_data = {
             "theme": "True",
             "font_family" : "Arial", 
             "email_for_notification": "False",
@@ -96,7 +96,7 @@ class ConfigManager():
                 with open(self.settings_path, 'r') as file:
                     data = load(file)
                     logger.debug("data from settings: %s", data)
-                    self.settings.update(data)
+                    self.settings_data.update(data)
                 
             except Exception as err:
                 # log error

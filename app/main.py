@@ -47,7 +47,7 @@ logger.debug("app_folder: %s", app_folder)
 if session_manager.session_is_valid():
     logger.debug("Valid session")
     user_info = configManager.get_user_details()
-    window = HomeAppView(user_info["user_id"], user_info["user_id"])
+    window = HomeAppView(user_info["user_name"], user_info["user_id"])
 else:
     logger.debug("No valid session found.")
     window = MainFormWindow(app, configManager.config_dir)

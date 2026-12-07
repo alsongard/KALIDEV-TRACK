@@ -1,1 +1,1 @@
-__all__ = ["file_operations", "button_delegate", "config_manager"]
+__all__ = ["file_operations", "button_delegate", "config_manager", "session_manager"]

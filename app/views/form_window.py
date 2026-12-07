@@ -150,8 +150,8 @@ class MainFormWindow(QWidget):
 		self.app.quit()
 
 	def get_user_details(self):
-		print(f"username : {self.username_input.text()}")
-		print(f"password : {self.password_input.text()}")
+		logger.debug(f"username : {self.username_input.text()}")
+		logger.debug(f"password : {self.password_input.text()}")
 
 		
 	def success_msg_set(self):
@@ -173,10 +173,10 @@ class MainFormWindow(QWidget):
 		passwd_encoded = password.encode()
 		hashed_password = bcrypt.hashpw(passwd_encoded, bcrypt.gensalt())
 		decoded_hash_passwd = hashed_password.decode() # decoding rom bytes to string for storage
-		# print(decoded_hash_passwd) testing=working correctly
+		# logger.debug(decoded_hash_passwd) testing=working correctly
 
 		user_detail_dictionary = {"user_name":username, "password":decoded_hash_passwd, 'user_id':gen_user_id}
-		# print(user_detail_dictionary) # testing=working correctly
+		# logger.debug(user_detail_dictionary) # testing=working correctly
 		user_json_str  = json.dumps(user_detail_dictionary, indent=4)
 
 		if os.path.exists(filepath):
@@ -189,10 +189,10 @@ class MainFormWindow(QWidget):
 				"Proceed to Login to continue", 
 				QMessageBox.StandardButton.Ok
 			)
-			# print('Data has been successfully added to file')
+			# logger.debug('Data has been successfully added to file')
 			self.successMsg.setText("User Account created Successfully")
-			timer = Timer(5.0, self.success_msg_set())
-			timer.start()
+			# timer = Timer(5.0, self.success_msg_set)
+			# timer.start()
 
 
 		# data.append(user_detail_dictionary)
@@ -204,7 +204,7 @@ class MainFormWindow(QWidget):
 		# # )
 		# with open(filepath, 'w') as file:
 		#     json.dump(data, file)
-		#     print('Data has been successfully added to file')
+		#     logger.debug('Data has been successfully added to file')
 		#     self.successMsg.setText("User Account created Successfully")
 		#     timer = Timer(3.0, self.success_msg_set)
 		#     timer.start()
@@ -227,19 +227,19 @@ class MainFormWindow(QWidget):
 
 					if  data["user_name"] == username: #  check if exist
 						# logger.debug("username correct")
-						# print('user found') # testing:working
-						# print(f'found user: {item}') # testing:working
+						# logger.debug('user found') # testing:working
+						# logger.debug(f'found user: {item}') # testing:working
 						getHashedPassword = data['password']
 						getUserId = data['user_id']
 						encoded_passwd = userpassword.encode()
 						getPasswdByte = getHashedPassword.encode()
-						# print(f"Type of getPsswdByte: {type(getPasswdByte)} and data : {getPasswdByte}") testing:working correctly
+						# logger.debug(f"Type of getPsswdByte: {type(getPasswdByte)} and data : {getPasswdByte}") testing:working correctly
 						# try and compare the password
 						# when working with the bcrypt module it is required to encode this data: hence encoding both passwords:userpassword,getHashPassword
 						
-						# print(f" result of checkpw is {bcrypt.checkpw(encoded_passwd, getPasswdByte)}")
+						# logger.debug(f" result of checkpw is {bcrypt.checkpw(encoded_passwd, getPasswdByte)}")
 						if bcrypt.checkpw(encoded_passwd,getPasswdByte): # returns boolean
-							# print(f'User {username}  found and password True')
+							# logger.debug(f'User {username}  found and password True')
 							userLoginFound=True
 							self.successMessage()
 							new_window = HomeAppView.get_instance(username,getUserId)  # we initiate the HometaskView with necessary  arguments for the class
@@ -247,24 +247,24 @@ class MainFormWindow(QWidget):
 							new_window.activateWindow()
 							new_window.raise_()
 							self.close()
-							timer = Timer(3.0, self.success_msg_set)
-							timer.start()
+							# timer = Timer(3.0, self.success_msg_set)
+							# timer.start()
 							# self.w = HomeAppView(username, getUserId)
 							# self.w.show()
 							# break
 						else:
-							print("Wrong password")
+							logger.debug("Wrong password")
 							self.alertMessage("Invalid Credentials")
 							# break
 					else:
 						self.alertMessage("Invalid account")
 
 			except FileNotFoundError as e:
-				print("File user.json not  found")
+				logger.debug("File user.json not  found")
 				self.alertMessage("File Not found!, Try creating another account or reinstalling the app")
 
 		else:
-			print('Wrong file path : {filepath}')
+			logger.debug('Wrong file path : {filepath}')
 
 	def successMessage(self):
 		"""

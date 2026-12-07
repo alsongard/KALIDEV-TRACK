@@ -1,6 +1,19 @@
+"""
+main.py
+
+
+Purpose:
+    The file main.py is the start of the application, where app  variable, instance of QApplication is set, followed by an instance of ConfigManager and SessionManager class and window variable for displaying the app window. 
+
+Depends On:
+    app.utils.session_manager.SessionManager
+    app.utils.config_manager.ConfigManager
+    app.views.home_view.HomeAppView
+    app.views.form_window.MainFormWindow
+"""
 from PySide6.QtWidgets import QApplication
 import sys
-from app.utils import config_manager
+from app.utils.session_manager import SessionManager
 from app.views.form_window import MainFormWindow
 from  app.views.home_view import HomeAppView
 from app.utils.config_manager import ConfigManager

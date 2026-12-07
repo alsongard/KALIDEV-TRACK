@@ -39,10 +39,46 @@ def app_setup(app, config):
 
 app = QApplication()
 configManager = ConfigManager()
+session_manager = SessionManager()
 app_folder = configManager.config_dir
 
-window = MainFormWindow(app, app_folder)
-# window = HomeAppView("setup_username", "setup_uuid")
+logger.debug("app_folder: %s", app_folder)
+# IMPROVED LOGIC
+if session_manager.session_is_valid():
+    logger.debug("Valid session")
+    user_info = configManager.get_user_details()
+    window = HomeAppView(user_info["user_id"], user_info["user_id"])
+else:
+    logger.debug("No valid session found.")
+    window = MainFormWindow(app, configManager.config_dir)
+
+
+# OUTDATED LOGIC
+# remember_me = configManager.get("remember_me")
+
+# if remember_me is not None:
+#     logger.debug("remember_me is not None")
+#     if remember_me > 0:
+#         logger.debug("user set remember_me")
+#         # perform the comparison for session.
+#         session_manager_inst = SessionManager()
+
+#         if session_manager_inst.session_is_valid():
+#             logger.debug("session is valid")
+#             # if true user can skip login
+#             user_info = configManager.get_user_details()
+#             window = HomeAppView(user_info["user_name"], user_info["user_id"])
+#         else:
+#             logger.debug("session is not valid")
+#             window = MainFormWindow(app, app_folder)
+#     else:
+#         logger.debug("remember_me is == 0")
+#         window = MainFormWindow(app, app_folder)
+
+# else:
+#     logger.debug("remember_me is None")
+#     window = MainFormWindow(app, app_folder)
+# window = HomeAppView("alsongadizo@gmail.com", "f61cd257107a90b2cca3fcfc983da870")
 
 window.show()
 

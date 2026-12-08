@@ -1,0 +1,44 @@
+name: Build Debian Package
+
+on: 
+  release:
+    types: [published] # Changed from 'merge' to 'published'
+  workflow_dispatch:   # Adds a "Run workflow" button so you can test it manually
+
+jobs:
+  build: 
+    runs-on: ubuntu-latest # GitHub gives you a free Linux Machine
+
+    steps:  # <-- MUST BE INDENTED UNDER 'build:'
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Set up Python
+      uses: actions/setup-python@v5 # <-- lowercase 'v'
+      with: 
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        # Removed 'mkdir .venv' because python3 -m venv creates it automatically
+        python3 -m venv .venv
+        source .venv/bin/activate
+        pip install -e ".[dev]"
+        pip install pyinstaller
+
+    - name: Build with PyInstaller
+      run: |
+        source .venv/bin/activate
+        python3 -m PyInstaller --clean --noconfirm main.spec
+        
+        # FIXED PATH: Must copy INSIDE the kalidev-track directory
+        mkdir -p kalidev-package/usr/lib/
+        cp -r dist/devtrack/_internal dist/devtrack/devtrack kalidev-package/usr/lib/
+        
+        # FIXED COMMAND: Specify output name
+        dpkg-deb --build kalidev-package kalidev-package.deb
+
+    - name: Upload .deb to release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: kalidev-package.deb

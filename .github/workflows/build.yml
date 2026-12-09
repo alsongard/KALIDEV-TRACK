@@ -29,7 +29,7 @@ jobs:
     - name: Build with PyInstaller
       run: |
         source .venv/bin/activate
-        python3 -m PyInstaller --clean --noconfirm main.spec
+        python3 -m PyInstaller --clean --noconfirm main.spec # ensure to never run main.py (no images)
         
         # FIXED PATH: Must copy INSIDE the kalidev-track directory
         mkdir -p kalidev-package/usr/lib/
@@ -39,6 +39,7 @@ jobs:
         dpkg-deb --build kalidev-package kalidev-package.deb
 
     - name: Upload .deb to release
+      if: github.event_name == 'release' # skips during manual testing
       uses: softprops/action-gh-release@v1
       with:
         files: kalidev-package.deb

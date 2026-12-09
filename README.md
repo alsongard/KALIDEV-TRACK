@@ -20,6 +20,8 @@
 - [ ] Analytics Dashboard: View project completion rates (on time, delayed, or faster) with data visualization.
 - [ ] Email Notifications: Automated emails to the user when project deadlines approach.
 - [ ] OS Notifications: Native desktop notifications for near-deadline projects.
+- [ ] Arch Linux package (`kalidev-track` for the AUR)
+- [ ] Windows installer (`kalidev-track` for Windows users)   
 
 ---
 

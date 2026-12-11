@@ -97,10 +97,13 @@ class SessionManager() :
     def save_session_data(self, days):
         """
         Method save_session_data is used to save/update the session info if remember_me changes
+
+        Args: 
+            days(int) : the new number of days the user session should be valid 
         """
         
         new_expiry = datetime.now().timestamp() + (float(days) * 24 * 60 * 60)
-
+        self.session_data["previous_remember_me"] = days
         self.session_data["expiry_time"] = new_expiry
 
         with open(self.session_file_path, "w") as file:

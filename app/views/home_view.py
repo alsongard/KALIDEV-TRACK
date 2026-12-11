@@ -295,7 +295,7 @@ class HomeAppView(QMainWindow):
 		comboBox = QComboBox()
 		
 		comboBox.addItems(["All", "Completed", "Active", "Overdue", "Future"])
-		comboBox.currentTextChanged.connect(self.get_text_changed_combobox)
+		comboBox.currentTextChanged.connect(self.get_text_changed_combobox) # currentTextChanged signal emited when comboBox text changes
 		hor_layout.addWidget(myTasksLabel)
 		hor_layout.addWidget(comboBox)
 
@@ -645,7 +645,7 @@ class HomeAppView(QMainWindow):
 
 	def open_new_project_view(self, checked):  # using checked to set view
 		"""
-		Method open_new_project_view is used to open ProjectViewAdd Window (opening new projects)
+		Method open_new_project_view is used to open ProjectAddView Window (opening new projects)
 		"""
 		# print("The status for self.w is")
 		# print(self.w)
@@ -674,6 +674,9 @@ class HomeAppView(QMainWindow):
 		
 		
 	def open_manage_project_view(self, checked):
+		"""
+		Method open_manage_project_view is used for opening the ListAllProjects View which is used for managing projects
+		"""
 		if checked == True: # we change using setCheckable(True)
 			if self.project_views is None:
 				self.project_views = ListAllProjects()
@@ -735,10 +738,13 @@ class HomeAppView(QMainWindow):
 		"""
 		Method open_single_project_editor is connected to the button_delegate QStyleDelegateItem when clicked
 		It opens up the edit or view for single project view
+
+		Args:
+			row: the row (which is a dictionary) in the given column
 		"""
 		# print("This will open project view")
 		# print(f"Row: {row}")
-		name = self.model.myData[row][0]
+		name = self.model._data[row]["project_title"]
 		# QMessageBox.information(self, "Row clicked", f"You clicked: {name}")
 		if self.edit_single_project == None:
 			self.edit_single_project = EditSingleProjectView(name)

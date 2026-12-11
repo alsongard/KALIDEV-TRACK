@@ -10,26 +10,36 @@ Exports:
 """
 
 from PySide6.QtCore import Qt, QAbstractTableModel, QModelIndex
+import logging
 
+logger = logging.getLogger(__name__)
 
 class HomeTableModel(QAbstractTableModel):
-    def __init__(self, UserData, headerData):
+    def __init__(self, project_data, headerData):
         super().__init__()
-        self.myData = UserData # assign data to myData: data will be passe to the class on creating object/instance
+        self._data = project_data # assign data to myData: data will be passe to the class on creating object/instance
         self.headers = headerData
+        self.project_keys = [
+            'project_title',
+            'project_priority',
+            'project_start_date',
+            'project_end_date',
+            'project_status',
+            'original_status',
+        ]
 
 
-    def rowCount(self, parent=QModelIndex()):
-        # print(f"Number of rows of myData:  {len(self.myData)}")
-        return len(self.myData)
+    def rowCount(self, parent=QModelIndex()) -> int:
+        # print(f"Number of rows of myData:  {len(self._data)}")
+        return len(self._data)
 
-    def columnCount(self, parent=QModelIndex()):
-        # print(f"Number of column is {len(self.myData[0])}") # row index 1  : basically length counts the number of items in an iterable: array we have 2 items: 2 columns
-        if len(self.myData[0]) == 0:
+    def columnCount(self, parent=QModelIndex()) -> int:
+        # print(f"Number of column is {len(self._data[0])}") # row index 1  : basically length counts the number of items in an iterable: array we have 2 items: 2 columns
+        if len(self._data[0]) == 0:
             # print(f"Returning 0")
             return 0
         else:
-            return len(self.myData[0])
+            return len(self.project_keys)
     
     # Unused method which was to be used to update the  data being passed to the HomeTableModel
     def removeRow(self, foundIndexes):
@@ -49,19 +59,24 @@ class HomeTableModel(QAbstractTableModel):
                 return str(section+1)
             
 
-    def data(self, index, role=Qt.DisplayRole): # The `data` method must return the data as a string. We are doing `str(self.myData[row][col])` which is correct.
-        # this methods returns data for the given index and role
-        # index: QModelIndex containing row and column
-        # role : data role, (DisplayRole=text, decorationRole=icon)
-        # print(f"this is role: {role}")
+    def data(self, index, role=Qt.DisplayRole): # The `data` method must return the data as a string. We are doing `str(self._data[row][col])` which is correct.
+        if not index.isValid():
+            return None
         row = index.row()
         col = index.column()
-        # print(f"This is index: {index}")
-        # print(f"Row: {index.row()} and Column: {index.column()}")
-        # print(f"Value: {self.myData[row][col]}")
+
+        the_project = self._data[row]
+        # logger.debug("the_project: %s", the_project)
+        column_key = self.project_keys[col]
+        # logger.debug("Column: %s, key: %s", col, column_key)
+
         if role == Qt.DisplayRole:
-            # print(str(self.myData[row][col])) won't work
-            return str(self.myData[row][col])
+            return the_project.get(column_key, "")
+
+        if role == Qt.ToolTipRole and self.project_keys[col] == "project_status":
+            original_status = the_project.get("original_status", "Unknown")
+            return f"Originally set as: {original_status}"
+
 
 
     def update_data(self, new_data):
@@ -72,6 +87,6 @@ class HomeTableModel(QAbstractTableModel):
             new_data: new project data 
         """
         self.beginResetModel()
-        self.myData = new_data
+        self._data = new_data
         self.endResetModel()
         

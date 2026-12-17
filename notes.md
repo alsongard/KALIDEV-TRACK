@@ -794,6 +794,65 @@ Description: A project and task tracker for developers.
         ```
      - **usr/share/icons** : contains the application icon
 
+
+# Buildign Arch Package
+To build the packaging for the application for Arch OS, we can use either of the following options.
+
+**OPTION A:** Using the ready-made debian package  
+    
+1. Create a bash script file: PKGBUILD (name it exactly) 
+
+    ```bash
+    # Maintainer: Your name
+
+    pkgname='Name of the package'
+    _pkgname='Name of the package'
+    pkgver='1.0' # version for the application , can match the release tag
+    pkgrel=1 # release main version
+    epoch=
+    pkgdesc='Short description of your application <= 80 characters'
+    arch=('platform') # e.g x86_64
+    url='https:://github.com/username/repository_name'
+    license=('the license for your application') # GPL-2.0-only
+    depends=('the depencies your application required' ) # e.g  'glibc' 'gcc-libs'
+    optdepends=('What extra modules your appication depends on') # e.g 'ollama: local AI assistant' NB: in the given format: Module: Description 
+        
+    provides=("${_pkgname}")
+    conflicts=("${_pkgname}")
+
+    source=("${pkgname}-${pkgver}.deb::https://github.com/username/reponsitor-name/releases/download/v${pkgver}/file_name.deb")
+    sha256sums=('a sha256sum  for the downloaded file')
+
+    package() {
+        cd "${srcdir}"
+
+        # A .dev is an ar archive: unpack it to get control.tar.* and data.tar.*
+        bsdtar -xf "${pkgname}-${pkgver}.deb"
+
+        # The payload (usr/bin, usr/lib, usr/share) lives in data.tar.*
+        bsdtar -xf data.tar.* -C "${pkgdir}"
+        chown -R root:root "${pkgdir}" # fixed Error on ``nampac file.pkg.tar.zst`` owned by user:user
+    }
+
+    ```
+
+2. Use command ``mkpkbuild -si`` or if you named it to another file(not recommended) use flag: ``-p filename``  
+
+    ```bash
+    makepkgbuild -si 
+    ```
+
+    Flag Descriptions:
+    -s : Automatically install missing build/runtime dependencies via ``pacman -S``
+    -i : After a successfully build, install the resulting *.pkg.tar.zst via ``pacman -U``
+
+    in short: ``-si``: get dependencies, build and then install . 
+    -p: When using another filename
+    -g: download sources and print hashed to stdout
+
+**OPTION B:** Building from Pyinstaller & Packaging it. 
+
+
 # Prop Drilling
 in cass whereby, a config or a variable is required by another module, instead of passing this variable from one class to another, we use a class, which  only one instance can be found in the application.
 Some of this variables are called global application state (like ocnfiguration and paths)

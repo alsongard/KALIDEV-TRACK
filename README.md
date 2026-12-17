@@ -127,24 +127,32 @@ kalidev-track
 │       ├── synchronize_list_projects.py
 │       ├── tasks_view.py
 │       └── view_projects.py
-├── kalidev-package/                # PyInstaller/Linux packaging structure
-│   ├── DEBIAN/
-│   │   └── control                 # Debian package metadata
-│   └── usr/
-│       ├── bin/
-│       │   └── kalidev-track       # Launcher script
-│       └── share/
-│           ├── applications/
-│           │   └── kalidev-track.desktop
-│           └── icons/
-│               └── kalidev-track.jpg
+├── packaging/
+│   ├── debian/
+│   │   ├── DEBIAN/
+│   │   │   └── control                 # Debian package metadata
+│   │   └── usr/
+│   │       ├── bin/
+│   │       │   └── kalidev-track       # Launcher script
+│   │       └── share/
+│   │           ├── applications/
+│   │           │   └── kalidev-track.desktop
+│   │           └── icons/
+│   │               └── kalidev-track.jpg
+│   ├── arch/
+│   │   ├── PKGBUILD                    # Arch package build script
+│   │   └── .SRCINFO                    # AUR metadata (generated)
+│   └── windows/                        # COMING SOON
+│
+├── kalidev-package.deb                 # Debian artifact (git-ignored, built by CI)
+├── devtrack-*.pkg.tar.zst              # Arch artifact (makepkg output, git-ignored)
 ├── .gitignore
 ├── .gitattributes
 ├── DESIGN.md                       # Architecture and design docs
 ├── README.md
 ├── pyproject.toml                  # Python project configuration
 ├── requirements.txt                # (Legacy) dependencies
-└── package.json                    # (Optional) Node configs if using frontend tooling
+└── package.json                    # (Optional) Node configs if using frontend tooling for running app in dev mode (nodemon app/main.py)
 ```
 
 ---

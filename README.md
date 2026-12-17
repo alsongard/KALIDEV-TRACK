@@ -41,7 +41,26 @@ sudo apt install -f
 
 Once installed, you can launch **kALIDEV-TRACK** from your application menu or by typing `kalidev-track` in the terminal.
 
-### Option 2: Build and Run from Source (For Developers)
+### Option 2: Install on Arch Linux (Arch, Manjaro, EndeavourOS)
+
+Arch users build and install the package from the official `.deb` release using `makepkg`.
+
+**1. One-time setup** (skip if you already have the toolchain):
+
+   ```bash
+   sudo pacman -S --needed base-devel git
+   ```
+
+**2. Clone and  run ``makepkg -si``**  
+   ```bash
+   git clone https://github.com/alsongard/KALIDEV-TRACK.git
+   cd KALIDEV-TRACK/packaging/arch
+   makepkg -si
+
+   ```
+
+
+### Option 3: Build and Run from Source (For Developers)
 
 1. **Clone the repository:**
    ```bash

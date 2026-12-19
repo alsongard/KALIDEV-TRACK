@@ -1,6 +1,6 @@
 # Maintainer: Gard Alson <alsongadizo@gmail.com>
 
-pkgname='devtrack'
+pkgname='devtrack-bin'
 _pkgname=kalidev-track
 pkgver='1.1.0'
 pkgrel=1
@@ -25,12 +25,14 @@ source=("${pkgname}-${pkgver}.deb::https://github.com/alsongard/KALIDEV-TRACK/re
 sha256sums=('ff8e15cc1d6ad8033e1c2c39891f6bc3dde400bebb81c230bc08c480587c7768')
 
 package() {
+	echo "srcdir: $srcdir"
 	cd "${srcdir}"
 
 	# A .dev is an ar archive: unpack it to get control.tar.* and data.tar.*
 	bsdtar -xf "${pkgname}-${pkgver}.deb"
 
 	# The payload (usr/bin, usr/lib, usr/share) lives in data.tar.*
+	echo "pkgdir: $pkgdir"
 	bsdtar -xf data.tar.* -C "${pkgdir}"
 	chown -R root:root "${pkgdir}" # fixed Error on ``nampac file.pkg.tar.zst`` owned by user:user
 }

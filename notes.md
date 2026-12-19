@@ -835,7 +835,26 @@ To build the packaging for the application for Arch OS, we can use either of the
     }
 
     ```
+<br>
+<br>
 
+
+```
+pkgname='devtrack-bin'
+_pkgname=kalidev-track
+```
+
+| Name | What it is | Where it appears |
+| --- | ---- | ---- |
+| devtrack-bin | Pacman package name |pacman -S  devtrack-bin, pacman -Q
+| kalidev-track |	Installed executable |	terminal command, .desktop Exec=
+| KALIDEV-TRACK	| Project/release name	GitHub, window title
+
+
+```
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+```
 2. Use command ``mkpkbuild -si`` or if you named it to another file(not recommended) use flag: ``-p filename``  
 
     ```bash

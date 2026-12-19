@@ -13,7 +13,7 @@ Exports:
 
 """
 from PySide6.QtWidgets import (
-    QApplication, QGraphicsDropShadowEffect, QMessageBox, QGroupBox ,QGridLayout, QScrollArea,
+    QApplication, QComboBox, QGraphicsDropShadowEffect, QMessageBox, QGroupBox ,QGridLayout, QScrollArea,
     QVBoxLayout, QWidget, QLabel, QHBoxLayout, QPushButton, QTextEdit, QLineEdit
     )
 
@@ -93,7 +93,7 @@ class EditSingleProjectView(QWidget):
 
         if (len(self.project_data) == 0): 
             # set QWidget showing project  file is empty
-            print(f"Could not find the project data for project: {self.project_name}")
+            logger.debug("Could not find the project data for project: %s", self.project_name)
             return
         
 
@@ -111,9 +111,28 @@ class EditSingleProjectView(QWidget):
         self.project_description_edit = QTextEdit()
         self.project_description_edit.setText(self.project_data["project_description"])
         self.project_description_edit.setMinimumWidth(200)
-        self.project_status_edit = QLineEdit()
-        self.project_status_edit.setText(self.project_data["project_status"])
 
+        # self.project_status_edit = QLineEdit()
+        # self.project_status_edit.setText(self.project_data["project_status"])
+
+        self.status_combobox = QComboBox()
+        # logger.debug("project_status: %s", self.project_data["project_status"])
+        self.status_combobox.addItems(["Completed", "Planned", "On Hold", "In Progress", "In Planning", "Overdue"])
+        if self.project_data["project_status"] == "Completed":
+            self.status_combobox.setCurrentIndex(0)
+        elif self.project_data["project_status"] == "Planned":
+            self.status_combobox.setCurrentIndex(1)
+        elif self.project_data["project_status"] == "On Hold":
+            self.status_combobox.setCurrentIndex(2)
+        elif self.project_data["project_status"] == "In Progress":
+            self.status_combobox.setCurrentIndex(3)
+        elif self.project_data["project_status"] == "In Planning":
+            self.status_combobox.setCurrentIndex(4)
+        elif self.project_data["project_status"] == "Overdue":
+            self.status_combobox.setCurrentIndex(5)
+
+
+        
         self.project_priority_edit = QLineEdit()
         self.project_priority_edit.setText(self.project_data["project_priority"])
 
@@ -140,7 +159,7 @@ class EditSingleProjectView(QWidget):
         item_v_layout.addWidget(property_styled_label('Project Owner'))
         item_v_layout.addWidget(self.project_owner_edit)
         item_v_layout.addWidget(property_styled_label('Project Status'))
-        item_v_layout.addWidget(self.project_status_edit)
+        item_v_layout.addWidget(self.status_combobox)
         item_v_layout.addWidget(property_styled_label('Project Tags'))
         item_v_layout.addWidget(self.project_tags_edit)
         item_v_layout.addWidget(property_styled_label('Project Priority'))
@@ -200,7 +219,7 @@ class EditSingleProjectView(QWidget):
             "project_owner" : self.project_owner_edit.text(),
             "project_tags" : self.project_tags_edit.text(),
             "project_description" : self.project_description_edit.toPlainText(),
-            "project_status" :  self.project_status_edit.text(),
+            "project_status" :  self.status_combobox.currentText(),
             "project_priority" : self.project_priority_edit.text(),
             "project_start_date" : self.project_start_date_edit.text(),
             "project_start_time" : self.project_start_time_edit.text(),

@@ -117,20 +117,19 @@ class EditSingleProjectView(QWidget):
 
         self.status_combobox = QComboBox()
         # logger.debug("project_status: %s", self.project_data["project_status"])
-        self.status_combobox.addItems(["Completed", "Planned", "On Hold", "In Progress", "In Planning", "Overdue"])
-        if self.project_data["project_status"] == "Completed":
+        self.status_combobox.addItems(["Completed", "Upcoming", "On Hold", "In Progress", "In Planning"])
+        if self.project_data["project_status"].lower() == "completed":
             self.status_combobox.setCurrentIndex(0)
-        elif self.project_data["project_status"] == "Planned":
+        elif self.project_data["project_status"].lower() == "upcoming":
             self.status_combobox.setCurrentIndex(1)
-        elif self.project_data["project_status"] == "On Hold":
+        elif self.project_data["project_status"].lower() == "on hold":
             self.status_combobox.setCurrentIndex(2)
-        elif self.project_data["project_status"] == "In Progress":
+        elif self.project_data["project_status"].lower() == "in progress":
             self.status_combobox.setCurrentIndex(3)
-        elif self.project_data["project_status"] == "In Planning":
+        elif self.project_data["project_status"].lower() == "in planning":
             self.status_combobox.setCurrentIndex(4)
-        elif self.project_data["project_status"] == "Overdue":
-            self.status_combobox.setCurrentIndex(5)
-
+        else:
+            self.status_combobox.addItem(f"Unknown project status: {self.project_data["project_status"]}")
 
         
         self.project_priority_edit = QLineEdit()

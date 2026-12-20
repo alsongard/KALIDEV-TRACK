@@ -1,0 +1,38 @@
+# Maintainer: Gard Alson <alsongadizo@gmail.com>
+
+pkgname='devtrack-bin'
+_pkgname=kalidev-track
+pkgver='1.1.0'
+pkgrel=1
+epoch=
+pkgdesc='Desktop project and task tracker built with Python and PySide6'
+arch=('x86_64')
+url='https://github.com/alsongard/KALIDEV-TRACK'
+license=('GPL-2.0-only')
+depends=( 'glibc' 'gcc-libs'
+  'libx11' 'libxcb' 'libxkbcommon' 'libglvnd'
+  'fontconfig' 'freetype2' 'dbus'
+  'libxext' 'libxrender' 'libxi' 'libxtst' 'libsm' 'libice')
+
+optdepends=(
+	'ollama: local AI assistant' 
+	'mongodb: cloud backup sync'
+)
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+
+source=("${pkgname}-${pkgver}.deb::https://github.com/alsongard/KALIDEV-TRACK/releases/download/v${pkgver}/kalidev-package.deb")
+sha256sums=('ff8e15cc1d6ad8033e1c2c39891f6bc3dde400bebb81c230bc08c480587c7768')
+
+package() {
+	echo "srcdir: $srcdir"
+	cd "${srcdir}"
+
+	# A .dev is an ar archive: unpack it to get control.tar.* and data.tar.*
+	bsdtar -xf "${pkgname}-${pkgver}.deb"
+
+	# The payload (usr/bin, usr/lib, usr/share) lives in data.tar.*
+	echo "pkgdir: $pkgdir"
+	bsdtar -xf data.tar.* -C "${pkgdir}"
+	chown -R root:root "${pkgdir}" # fixed Error on ``nampac file.pkg.tar.zst`` owned by user:user
+}

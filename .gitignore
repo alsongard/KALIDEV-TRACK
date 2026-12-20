@@ -26,3 +26,10 @@ kalidev-package/usr/lib/
 
 
 research/
+
+/packaging/debian/usr/lib/
+/packaging/arch/devtrack-bin/pkg/
+/packaging/arch/devtrack-bin/src/
+/packaging/arch/devtrack-bin/*.pkg.tar.zst
+packaging/arch/devtrack-bin/*.pkg.tar.zst.sig
+packaging/arch/devtrack-bin/*.deb

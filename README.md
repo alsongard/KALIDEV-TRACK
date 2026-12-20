@@ -41,7 +41,26 @@ sudo apt install -f
 
 Once installed, you can launch **kALIDEV-TRACK** from your application menu or by typing `kalidev-track` in the terminal.
 
-### Option 2: Build and Run from Source (For Developers)
+### Option 2: Install on Arch Linux (Arch, Manjaro, EndeavourOS)
+
+Arch users build and install the package from the official `.deb` release using `makepkg`.
+
+**1. One-time setup** (skip if you already have the toolchain):
+
+   ```bash
+   sudo pacman -S --needed base-devel git
+   ```
+
+**2. Clone and  run ``makepkg -si``**  
+   ```bash
+   git clone https://github.com/alsongard/KALIDEV-TRACK.git
+   cd KALIDEV-TRACK/packaging/arch
+   makepkg -si
+
+   ```
+
+
+### Option 3: Build and Run from Source (For Developers)
 
 1. **Clone the repository:**
    ```bash
@@ -127,24 +146,32 @@ kalidev-track
 │       ├── synchronize_list_projects.py
 │       ├── tasks_view.py
 │       └── view_projects.py
-├── kalidev-package/                # PyInstaller/Linux packaging structure
-│   ├── DEBIAN/
-│   │   └── control                 # Debian package metadata
-│   └── usr/
-│       ├── bin/
-│       │   └── kalidev-track       # Launcher script
-│       └── share/
-│           ├── applications/
-│           │   └── kalidev-track.desktop
-│           └── icons/
-│               └── kalidev-track.jpg
+├── packaging/
+│   ├── debian/
+│   │   ├── DEBIAN/
+│   │   │   └── control                 # Debian package metadata
+│   │   └── usr/
+│   │       ├── bin/
+│   │       │   └── kalidev-track       # Launcher script
+│   │       └── share/
+│   │           ├── applications/
+│   │           │   └── kalidev-track.desktop
+│   │           └── icons/
+│   │               └── kalidev-track.jpg
+│   ├── arch/
+│   │   ├── PKGBUILD                    # Arch package build script
+│   │   └── .SRCINFO                    # AUR metadata (generated)
+│   └── windows/                        # COMING SOON
+│
+├── kalidev-package.deb                 # Debian artifact (git-ignored, built by CI)
+├── devtrack-*.pkg.tar.zst              # Arch artifact (makepkg output, git-ignored)
 ├── .gitignore
 ├── .gitattributes
 ├── DESIGN.md                       # Architecture and design docs
 ├── README.md
 ├── pyproject.toml                  # Python project configuration
 ├── requirements.txt                # (Legacy) dependencies
-└── package.json                    # (Optional) Node configs if using frontend tooling
+└── package.json                    # (Optional) Node configs if using frontend tooling for running app in dev mode (nodemon app/main.py)
 ```
 
 ---

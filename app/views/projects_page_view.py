@@ -12,7 +12,7 @@ Exports:
     ProjectViewAdd
 """
 
-from PySide6.QtWidgets import QApplication, QPushButton, QLabel, QTextEdit, QFrame, QDateTimeEdit, QWidget, QVBoxLayout, QLineEdit, QHBoxLayout, QMessageBox
+from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QLabel, QTextEdit, QFrame, QDateTimeEdit, QWidget, QVBoxLayout, QLineEdit, QHBoxLayout, QMessageBox
 import sys, os, json
 from PySide6.QtCore import QDate
 from PySide6.QtCore import Signal
@@ -90,13 +90,13 @@ class ProjectAddView(QWidget):
         self.titleInput = QLineEdit()
         self.priorityInput = QLineEdit()
         self.projectTags = QLineEdit()
-        self.statusInput = QLineEdit()
+        self.status_combobox = QComboBox()
+        self.status_combobox.addItems(["In Progress", "Completed", "On Hold", "Upcoming", "Cancelled"])
         self.ownerInput = QLineEdit()
         self.descriptionInput = QTextEdit()
 
         # adding functionality to LineEdits
         self.titleInput.setPlaceholderText("Enter Project Title: e.g FreeCodeCamp JS")
-        self.statusInput.setPlaceholderText("Enter Project Status: e.g upcoming, delayed, done, in progess")
         self.ownerInput.setPlaceholderText("Enter Project Owner: E.g Your Name")
         self.priorityInput.setPlaceholderText("Enter value betwen 1 to 10")
         self.descriptionInput.setPlaceholderText("Enter Project Description")
@@ -122,7 +122,7 @@ class ProjectAddView(QWidget):
         mainProjectView.addWidget(descriptionLabel)
         mainProjectView.addWidget(self.descriptionInput)
         mainProjectView.addWidget(statusLabel)
-        mainProjectView.addWidget(self.statusInput)
+        mainProjectView.addWidget(self.status_combobox)
         mainProjectView.addWidget(startDateLabel)
         mainProjectView.addWidget(self.start_project_time_edit)
         mainProjectView.addWidget(endDateLabel)
@@ -172,7 +172,7 @@ class ProjectAddView(QWidget):
         owner_text  = self.ownerInput.text()
         project_tags  = self.projectTags.text()
         description_text  = self.descriptionInput.toPlainText()
-        status_text  = self.statusInput.text()
+        status_text  = self.status_combobox.currentText()
         priority_text = self.priorityInput.text()
 
         # print()
@@ -206,7 +206,8 @@ class ProjectAddView(QWidget):
             self.titleInput.clear()
             self.priorityInput.clear()
             self.projectTags.clear()
-            self.statusInput.clear()
+            self.status_combobox.setCurrentIndex(0)
+            # self.statusInput.clear()
             self.ownerInput.clear()
             self.descriptionInput.clear()
             project_dictionary = {

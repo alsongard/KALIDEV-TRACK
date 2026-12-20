@@ -295,7 +295,7 @@ class HomeAppView(QMainWindow):
 		comboBox = QComboBox()
 		
 		comboBox.addItems(["All", "Completed", "Active", "Overdue", "Future"])
-		comboBox.currentTextChanged.connect(self.get_text_changed_combobox)
+		comboBox.currentTextChanged.connect(self.get_text_changed_combobox) # currentTextChanged signal emited when comboBox text changes
 		hor_layout.addWidget(myTasksLabel)
 		hor_layout.addWidget(comboBox)
 
@@ -496,29 +496,63 @@ class HomeAppView(QMainWindow):
 				if (project_start_date.date() > todays_date):# future projects
 					# logger.debug("project in future")
 					self._upcoming_activies.append(project["project_title"])
-					new_project_list.append([project["project_title"], project["project_priority"],  project["project_start_date"], project["project_end_date"], "Future", ""])
-				
+					new_project_list.append({
+						'project_title': project['project_title'],
+						'project_priority': project['project_priority'],
+						'project_start_date': project['project_start_date'],
+						'project_end_date': project['project_end_date'],
+						'project_status': "Future",
+						'original_status': project['project_status'],
+					})
+
 				elif (project_start_date.date() <= todays_date and project_end_date.date() >= todays_date ):# start with active projects
 					logger.debug("project in active")
 					self._active_activities.append(project["project_title"])
-					new_project_list.append([project["project_title"], project["project_priority"],  project["project_start_date"], project["project_end_date"], "Active", ""])
-				
+					new_project_list.append({
+						'project_title': project['project_title'],
+						'project_priority': project['project_priority'],
+						'project_start_date': project['project_start_date'],
+						'project_end_date': project['project_end_date'],
+						'project_status': "Active",
+						'original_status': project['project_status'],
+					})
 				elif (project_end_date.date() < todays_date) : # Overdue and Finished projects
 					if (project["project_status"].lower() == "completed" or project["project_status"].lower() == "finished"):
 						# logger.debug("project completed")
 						self._completed_activities.append(project["project_title"])
-						new_project_list.append([project["project_title"], project["project_priority"],  project["project_start_date"], project["project_end_date"], "Completed", ""])
+						new_project_list.append({
+							'project_title': project['project_title'],
+							'project_priority': project['project_priority'],
+							'project_start_date': project['project_start_date'],
+							'project_end_date': project['project_end_date'],
+							'project_status': "Completed",
+							'original_status': project['project_status'],
+						})
 					else:
 						# logger.debug("project passed due date")
 						self._passdeadline_activies.append(project["project_title"])
-						new_project_list.append([project["project_title"], project["project_priority"],  project["project_start_date"], project["project_end_date"], "Overdue", ""])
+						new_project_list.append({
+							'project_title': project['project_title'],
+							'project_priority': project['project_priority'],
+							'project_start_date': project['project_start_date'],
+							'project_end_date': project['project_end_date'],
+							'project_status': "Overdue",
+							'original_status': project['project_status'],
+						})
 		elif mode == "Completed":
 			# filters using project status
 			logger.debug("Running in mode: %s", self.determine_projects_list_to_display)
 			for index, project in enumerate(self._all_projects):
 				if project.get("project_status").lower() == "completed" or project.get("project_status").lower() == "finished":
-					new_project_list.append(project)
-			
+					new_project_list.append({
+						'project_title': project['project_title'],
+						'project_priority': project['project_priority'],
+						'project_start_date': project['project_start_date'],
+						'project_end_date': project['project_end_date'],
+						'project_status': "Completed",
+						'original_status': project['project_status'],
+					})
+
 			logger.debug("Completed projects displayed : %s", len(new_project_list))
 			
 		elif mode == "Active":
@@ -528,8 +562,14 @@ class HomeAppView(QMainWindow):
 				project_start_date = datetime.strptime(project["project_start_date"], date_format)
 				project_end_date = datetime.strptime(project["project_end_date"], date_format)
 				if (project_start_date.date() <= today.date() and project_end_date.date() >= todays_date ):# start with active projects
-					new_project_list.append([project["project_title"], project["project_priority"],  project["project_start_date"], project["project_end_date"], "Active", ""])
-			
+					new_project_list.append({
+						'project_title': project['project_title'],
+						'project_priority': project['project_priority'],
+						'project_start_date': project['project_start_date'],
+						'project_end_date': project['project_end_date'],
+						'project_status': "Active",
+						'original_status': project['project_status'],
+					})
 			logger.debug("Length of displayed projects: %s", len(new_project_list))
 			
 		elif mode == "Overdue":
@@ -540,8 +580,14 @@ class HomeAppView(QMainWindow):
 				project_end_date = datetime.strptime(project["project_end_date"], date_format)
 				today = datetime.now()
 				if (project_end_date.date() < today.date()) : # Overdue projects
-					new_project_list.append([project["project_title"], project["project_priority"],  project["project_start_date"], project["project_end_date"], "Overdue", ""])
-
+					new_project_list.append({
+						'project_title': project['project_title'],
+						'project_priority': project['project_priority'],
+						'project_start_date': project['project_start_date'],
+						'project_end_date': project['project_end_date'],
+						'project_status': "Overdue",
+						'original_status': project['project_status'], 
+					})
 			logger.debug("Length of displayed projects: %s", len(new_project_list))
 
 		elif mode == "Future":
@@ -551,8 +597,16 @@ class HomeAppView(QMainWindow):
 				project_start_date = datetime.strptime(project["project_start_date"], date_format)
 				today = datetime.now()
 				if (project_start_date.date() > today.date()):# future projects
-					new_project_list.append([project["project_title"], project["project_priority"],  project["project_start_date"], project["project_end_date"], "Future", ""])
 					# foundIndexes(index)
+					new_project_list.append({
+						'project_title': project['project_title'],
+						'project_priority': project['project_priority'],
+						'project_start_date': project['project_start_date'],
+						'project_end_date': project['project_end_date'],
+						'project_status': "Future",
+						'original_status': project['project_status'], 
+					})
+					
 
 			logger.debug("Length of displayed projects: %s", len(new_project_list))
 		
@@ -591,7 +645,7 @@ class HomeAppView(QMainWindow):
 
 	def open_new_project_view(self, checked):  # using checked to set view
 		"""
-		Method open_new_project_view is used to open ProjectViewAdd Window (opening new projects)
+		Method open_new_project_view is used to open ProjectAddView Window (opening new projects)
 		"""
 		# print("The status for self.w is")
 		# print(self.w)
@@ -620,6 +674,9 @@ class HomeAppView(QMainWindow):
 		
 		
 	def open_manage_project_view(self, checked):
+		"""
+		Method open_manage_project_view is used for opening the ListAllProjects View which is used for managing projects
+		"""
 		if checked == True: # we change using setCheckable(True)
 			if self.project_views is None:
 				self.project_views = ListAllProjects()
@@ -681,10 +738,13 @@ class HomeAppView(QMainWindow):
 		"""
 		Method open_single_project_editor is connected to the button_delegate QStyleDelegateItem when clicked
 		It opens up the edit or view for single project view
+
+		Args:
+			row: the row (which is a dictionary) in the given column
 		"""
 		# print("This will open project view")
 		# print(f"Row: {row}")
-		name = self.model.myData[row][0]
+		name = self.model._data[row]["project_title"]
 		# QMessageBox.information(self, "Row clicked", f"You clicked: {name}")
 		if self.edit_single_project == None:
 			self.edit_single_project = EditSingleProjectView(name)

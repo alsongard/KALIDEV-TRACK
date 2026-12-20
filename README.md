@@ -27,7 +27,7 @@
 
 ## Installation
 
-### Option 1: Install the Debian Package (Recommended for Kali/Debian Users)
+### Debian  Package Installation (Recommended for Kali/Debian Users)
 
 If you are on a Debian-based system (like Kali Linux or Ubuntu), you can install the pre-built `.deb` package directly from the [GitHub Releases](https://github.com/alsongard/KALIDEV-TRACK/releases) page.
 
@@ -41,7 +41,7 @@ sudo apt install -f
 
 Once installed, you can launch **kALIDEV-TRACK** from your application menu or by typing `kalidev-track` in the terminal.
 
-### Option 2: Install on Arch Linux (Arch, Manjaro, EndeavourOS)
+### Arch Linux Installation (Arch, Manjaro, EndeavourOS)
 
 Arch users build and install the package from the official `.deb` release using `makepkg`.
 
@@ -59,6 +59,9 @@ Arch users build and install the package from the official `.deb` release using 
 
    ```
 
+### 🪟 Windows Installation
+Download `kalidev-track-setup-1.1.0.exe`, run it, and follow the prompts.
+The app will be added to your Start Menu.
 
 ### Option 3: Build and Run from Source (For Developers)
 

@@ -230,17 +230,16 @@ class FileManager():
         """
         logger.info("Method write_project_details executed:")
         project_path_folder = self.app_folder + "/" + project_name
-        if not os.path.exists(project_path_folder):
+        if not os.path.exists(project_path_folder): # for this condition to run, it would mean create_project_folder failed (above method)
             logger.debug("project_path folder not found: %s", project_path_folder)
             return False
         
         try:
-            filepath = project_path_folder + "/project_data.json"
-            with open(filepath, 'w') as file:
-                json.dump(data, file)
-                logger.debug("project data saved successfully to project_data.json file")
-                self.create_project_task_file(project_name)
-                return True
+            filepath = Path(project_path_folder + "/project_data.json")
+            
+            self._write_json_atomic(filepath, data=data)
+            logger.debug("project data saved successfully to project_data.json file")
+            return True
         except  Exception as error:
             logger.debug("Error while saving project data: %s ", error) 
             return False

@@ -277,7 +277,9 @@ class CreateTaskWidget(QWidget):
                 "phases": new_phase["phases"]
             }
 
-            logger.debug("only new_phase data: %s", project_tasks)
+        logger.debug("only new_phase data: %s", project_tasks)
+        project_tasks["project_id"] = self.prev_task_data["project_id"] # append project_id
+
 
         operation_result = self.fileManager.update_project_tasks(self.project_name, project_tasks)
         

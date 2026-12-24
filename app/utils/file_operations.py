@@ -11,8 +11,10 @@ Exports:
 """
 import logging
 from send2trash import send2trash
-import json, os
+import json, os, tempfile
 from rich.logging import RichHandler
+from pathlib import Path
+import shutil
 
 logger = logging.getLogger(__name__)
 class FileManager():

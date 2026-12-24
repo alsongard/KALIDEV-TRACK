@@ -147,7 +147,7 @@ class EditSingleProjectView(QWidget):
         self.project_end_time_edit = QLineEdit()
         self.project_end_time_edit.setText(self.project_data["project_end_time"])
 
-        saveBtn.clicked.connect(self.save_project_tasks_data)
+        saveBtn.clicked.connect(self.save_project_info)
         exitBtn.clicked.connect(self.exit_view)
         deleteBtn.clicked.connect(self.delete_project)
 
@@ -209,11 +209,15 @@ class EditSingleProjectView(QWidget):
         super().closeEvent(event) # this hides the Widget(QWidget) and closes is
 
     
-    def save_project_tasks_data(self):
+    def save_project_info(self):
+        """
+        Method save_project_info is used for saving the project data.
+        """
         logger.debug("this will save the project data")
         
         data = {
             "userId" : self.project_data["userId"],
+            "project_id": self.project_data["project_id"],
             "project_title" : self.project_title_edit.text(),
             "project_owner" : self.project_owner_edit.text(),
             "project_tags" : self.project_tags_edit.text(),
@@ -225,7 +229,7 @@ class EditSingleProjectView(QWidget):
             "project_end_date" : self.project_end_date_edit.text(),
             "project_end_time" : self.project_end_time_edit.text()
         }
-        logger.debug("this is data in save_project_tasks_data: %s", data)
+        logger.debug("this is data in save_project_info: %s", data)
 
         operation_result = self.fileManagerIns.write_project_details(project_name=self.project_name, data=data)
 
@@ -249,9 +253,9 @@ class EditSingleProjectView(QWidget):
         """
         The method open_task_view is used to open the TaskViewWidget window
         """
-        logger.debug("Opening add task view")
+        logger.info("Opening add task view")
         if  self.task_window is None:
-            self.task_window = TaskViewWidget(self.project_name)
+            self.task_window = TaskViewWidget(self.project_name, self.project_data.get("project_id"))
             self.task_window.closed.connect(self.on_task_view_closed)
             self.task_window.show()
         else:

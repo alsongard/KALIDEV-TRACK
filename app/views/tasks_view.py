@@ -2,12 +2,13 @@
 tasks_view.py
 
 Purpose:
-    Provides UI Widget for creating and managing phases, subtasks for projects
+    Provides UI Widget for  viewing project phase and subtasks information and accessing CreateTaskWidget window. 
+    Also User can edit existing project phase information/data. 
 
 Depends on:
-    - models/tasks_table_model.TaskTableModel
-    - views/create_tasks_widget.CreateTaskWidget
-    - utils/file_operations.FileManager
+    - models.tasks_table_model.TaskTableModel
+    - views.create_tasks_widget.CreateTaskWidget
+    - utils.file_operations.FileManager
 
 Exports: 
     TaskViewWidget
@@ -26,13 +27,7 @@ from app.views.create_tasks_widget import CreateTaskWidget
 from functools import partial   
 
 import logging
-from rich.logging import RichHandler
-logging.basicConfig(
-    level=logging.DEBUG,
-    format="%(message)s",
-    datefmt="[%x]",
-    handlers=[RichHandler(rich_tracebacks=True)]
-)
+
 logger = logging.getLogger(__name__)
 
 
@@ -51,19 +46,25 @@ class TaskViewWidget(QWidget):
 
     closed = Signal()
 
-    def __init__(self, project_name):
+    def __init__(self, project_name, project_id):
         """
         TaskView Widget constructor method
 
         Args:
         project_name(string): name of the project
+        project_id(string) : unique string for each project
 
         """
         super().__init__()
+        logger.info("TaskViewWidget Window Created")
+
+        self.project_name = project_name
+        self.project_id = project_id
+        logger.debug("project_name: %s\nproject_id: %s", self.project_name, self.project_id)
+
         self.verticalLayout =  QVBoxLayout()
         self.scrollArea = QScrollArea()
         self.main_widget = QWidget()
-        self.project_name = project_name
         self.create_task_window = None
         self.returned_task_data = {}
         self.subtasks_model_array = []
@@ -124,17 +125,17 @@ class TaskViewWidget(QWidget):
         
         # instance of FileManager class
         self.fileManager = FileManager() 
-        self.returned_task_data = self.fileManager.read_project_task_file(self.project_name)
+        self.returned_task_data = self.fileManager.read_project_task_file(self.project_name, self.project_id)
 
         logger.debug("Task read from file: %s", self.returned_task_data)
         logger.debug("length of returned_task: %s", len(self.returned_task_data))
-        logger.debug("length of returned phase data: %s", len(self.returned_task_data["phases"]))
+        logger.debug("length of returned phase  data: %s", len(self.returned_task_data["phases"]))
 
 
 
         self.phase_count = 0
 
-        if len(self.returned_task_data["phases"]) == 0:
+        if len(self.returned_task_data["phases"]) == 0: # MEANS PROJECT HAS NO PHASES/SUBTASKS
             # display something else
             groupBox = QGroupBox()
             descriptionLabel = QLabel(f"No task found for project {self.project_name}\nClick the button below to start adding task for the project!")
@@ -254,6 +255,10 @@ class TaskViewWidget(QWidget):
 
 
     def create_new_task_fun(self, checked):
+        """
+        Method create_new_task_fun is used to open up a QWidget window from which the user can enter new phase and it's subtasks.
+        The Number of phases and subtasks is not limited to one > 1. 
+        """
         logger.debug("this button is linked to createBtn signal")
         if checked: # true
             if self.create_task_window == None:
@@ -294,6 +299,7 @@ class TaskViewWidget(QWidget):
         logger.debug("this button is linked to saveBtn signal")
         project_phases = {
             "project" : self.project_name, 
+            "project_id": self.returned_task_data["project_id"], 
             "phases": []
         }
         
@@ -301,7 +307,7 @@ class TaskViewWidget(QWidget):
         count = 0
         # while count < len(self.phase_content_groupbox_array): changed logic to uze zip
         for phase_gb, model in zip(self.phase_content_groupbox_array, self.subtasks_model_array):
-            phase_gb = self.phase_content_groupbox_array[count] # phase groupbox
+            # phase_gb = self.phase_content_groupbox_array[count] # phase groupbox
             phase_name = phase_gb.findChild(QLabel, "phaseNameLabel").text() # using objectName to find the specific QLabel 
             phase_description = phase_gb.findChild(QLabel, "phaseGoalLabel").text()
             if not phase_name:
@@ -330,13 +336,14 @@ class TaskViewWidget(QWidget):
                     subtask_dict[key] = value
                     # in this iteration it completes the entire row (a  single dictionary key:values pair)
                 
-                phase_item["subtasks"].append(subtask_dict)
+                phase_item["subtasks"].append(subtask_dict) # subtask_dict is an entire_row
             
             project_phases["phases"].append(phase_item)
             count +=1 
 
-        logger.debug("project phases: %s", project_phases)
+        # end of loop
 
+        logger.debug("project phases: %s", project_phases)
         result = self.fileManager.update_project_tasks(self.project_name, data=project_phases)
 
         if result:

@@ -149,7 +149,70 @@ class FileManager():
             return False
 
 
+    def _write_json_atomic(self, path:Path, data: dict):
+        """
+        Method _write_json_atomic is used for safely writting data to disk
+        """
+        logger.info("Method _write_json_atomic executing!")
+        logger.debug("Project path: %s", path)
 
+        # backup before reading: already  existing projects
+        if path.exists(): # returns true if dir/file exists
+            try:
+                shutil.copy2(path, path.with_suffix(path.suffix + ".bak"))
+            except OSError as err:
+                logger.warning("Could not create backup for %s: %s", path, err)
+                   
+        # Serialize data first
+        payload = json.dumps(data, indent=4, default=str)
+        # logger.debug("payload: %s", payload)
+        # Write to Temp file in the same directory (same filesystem = atomic rename)
+        fd, tmp_path = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+        logger.debug("fd: %s", fd)
+        logger.debug("tmp_path: %s", tmp_path)
+
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(payload)
+                f.flush()
+                os.fsync(f.fileno()) # force to disk before rename
+            os.replace(tmp_path, path) # atomic on POSIX & windows
+
+        except Exception as err:
+            logger.debug("encountered error: %s", err)
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+                os.rmdir(path.parent)
+            raise
+
+
+    def _read_json(self, mypath:str, fallback): 
+        """
+        Method _read_json is used to read project_data.json files safely. Handles errors gracefully while reading.
+        """
+        # logger.info("Method _read_json executing")
+        path = Path(mypath)
+        # logger.debug("Project path: %s", path)
+        try:
+            with open(path,"r", encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            return fallback 
+        except json.JSONDecodeError as e:
+            logger.error("Corrupt JSON in %s: %s (line %s, col %s)", path, e.msg, e.lineno, e.colno)
+            
+            # try reading the backup
+            bak = path.with_suffix(path.suffix + ".bak")
+            if bak.exists():
+                try:
+                    with open(bak, "r", encoding="utf-8") as f:
+                        return json.load(f)
+                except json.JSONDecodeError:
+                    logger.error("Backup %s is also corrupt", bak)    
+            return fallback
+        except OSError as err:
+            logger.error("Could not read %s: %s", path, err)
+            return fallback
 
 
     def write_project_details(self, project_name, data) -> bool:

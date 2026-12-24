@@ -13,13 +13,14 @@ class Phase(BaseModel):
 
 
 class ProjectPhase(BaseModel):
-    project_id: str
+    project_id: str # foreign key used for relationship on local device
     project: str
     phases: List[Phase]
 
 
 class ProjectInfo(BaseModel):
-    project_title: str
+    project_title: str 
+    project_id: str # secondary primary key used for RELATIONSHIP on local device
     project_owner: str
     project_tags: List[str]
     project_description: str

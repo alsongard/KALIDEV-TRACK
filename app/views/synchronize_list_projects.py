@@ -25,6 +25,7 @@ from rich.logging import RichHandler
 from dotenv import load_dotenv
 import os
 
+from app import database
 from app.database import project_repository
 from app.database.db_manager import DatabaseManager
 from app.database.project_repository import ProjectRepository
@@ -44,6 +45,7 @@ class SynchronizeProjectList(QWidget):
         constructor method
         """
         super().__init__()
+        logger.info("Class SynchronizationProjectList initiated")
         self._projects = []
         self.setWindowTitle("View All Projects")
         self.projectView = None
@@ -198,6 +200,7 @@ class SynchronizeProjectList(QWidget):
         """
         This method is used to synchronize projects details and subtasks to mongodb
         """
+        database_manager_instance = None
         project_title = project_title
         logger.debug("project_title: %s", project_title)
         if project_title is None:
@@ -208,7 +211,7 @@ class SynchronizeProjectList(QWidget):
             )
             return
 
-        load_dotenv()
+        # load_dotenv()
 
 
        
@@ -222,28 +225,49 @@ class SynchronizeProjectList(QWidget):
                 buttons=QMessageBox.StandardButton.Ok                             
             )                                                                         
             return
-        database_manager = DatabaseManager(mongo_url=mongo_url)
-        project_repository = ProjectRepository(database_manager) # pass the instance of database manager
-         
-        project_info_data = self.fileManager.read_single_project_data(project_name=project_title)
-        project_phase_data = self.fileManager.read_project_task_file(project_name=project_title)
-        project_tags = project_info_data["project_tags"]
-        logger.debug("project_tags: %s", project_tags)
-        project_tags_array = project_tags.split(" ")
-        logger.debug('project_tags_array: %s', project_tags_array)
-        project_info_data["project_tags"] = project_tags_array
-        project_info_data["initial_project_date_ending"] = project_info_data["project_end_date"]
-        project_result = await project_repository.insert_project(project_info_data)
-        phase_result = await project_repository.insert_project_phase(project_phase_data)
-        
 
-        if phase_result and project_result:
-            QMessageBox.information(
-                self, 
-                "Information", 
-                "Project information and phase data has been backup successfully."
-            )
+        try:
+        
+            database_manager_instance = await DatabaseManager.connect(mongo_url=mongo_url)
+            project_repository = ProjectRepository(database_manager_instance) # pass the instance of database manager
             
+            project_info_data = self.fileManager.read_single_project_data(project_name=project_title)
+            logger.debug("project_id: %s", project_info_data["project_id"])
+            project_phase_data = self.fileManager.read_project_task_file(project_name=project_title, project_id=project_info_data["project_id"])
+            project_tags = project_info_data["project_tags"]
+            logger.debug("project_tags: %s", project_tags)
+            project_tags_array = project_tags.split(",")
+            logger.debug('project_tags_array: %s', project_tags_array)
+            project_info_data["project_tags"] = project_tags_array
+            project_info_data["initial_project_date_ending"] = project_info_data["project_end_date"]
+            project_result = await project_repository.insert_project(project_info_data)
+            phase_result = await project_repository.insert_project_phase(project_phase_data)
+            if phase_result and project_result:
+                QMessageBox.information(
+                    self, 
+                    "Information", 
+                    "Project information and phase data has been backup successfully."
+                )
+            elif phase_result is False:
+                QMessageBox.warning(
+                    self,
+                    "Warning", 
+                    "An error occurred while backing up the project phase information"
+                )
+            elif project_result is False:
+                QMessageBox.warning(
+                    self,
+                    "Warning", 
+                    "An error occurred while backing up the project info information"
+                )
+        except ConnectionError as err:
+            logger.error("Sync failed: %s", err)
+            QMessageBox.warning(self, "MongoDB error", str(err))
+
+        finally:
+            if database_manager_instance is not None:
+                await database_manager_instance.close()
+        
         self.backupBtn.setChecked(False)
 
         

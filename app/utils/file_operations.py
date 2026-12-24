@@ -85,15 +85,15 @@ class FileManager():
                                     # print('Success in founding project_data.json') # testing:working
     
                                     # read the data in the file: json files
-                                    with open(os.path.join(project_folder_path, item), "r") as file:
-                                        data = json.load(file)
-                                        
-                                        # print('Data is')
-                                        # print(data)
-                                        self.data_array.append(data)
-            # print(self.data_array)
+                                    data = self._read_json(os.path.join(project_folder_path, item), {})
+                                    
+                                    if len(data.keys()) == 0:
+                                        continue
+
+                                    self.data_array.append(data)
             user_projects_folders.close() # close to release memory
 
+            # lgger.debug(self.data_array)
             logger.debug("lenght of data array: %s", len(self.data_array))
             return self.data_array
         else: 

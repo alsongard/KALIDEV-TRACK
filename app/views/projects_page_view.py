@@ -4,8 +4,9 @@ projects_page_view.py
 Purpose: this file is used to provide a QWidget to the user to fill  in a new project details
 
 Depends: 
-    - utils/file_operations.FileManager
-    - views/create_tasks.TaskApp
+    - utils.file_operations.FileManager
+    - views.tasks_view.TaskViewWidget
+    - utils.file_operations.FileManager
 
 
 Exports:
@@ -16,6 +17,9 @@ from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QLabel, QTex
 import sys, os, json
 from PySide6.QtCore import QDate
 from PySide6.QtCore import Signal
+from typing  import cast
+from datetime import datetime
+import uuid
 
 # import class
 from app.views.tasks_view import TaskViewWidget
@@ -162,22 +166,13 @@ class ProjectAddView(QWidget):
     # setting logic for the project Page
     def save_functionality(self):
         """
-        The save_functionality method is used to save project details 
-            - create new folder : will have the projects name
-            - within the folder save everything to a afile
+        The save_functionality method is used to save project details. It calls FileManager.write_project_details method
         """
         # get project details
         # after creating the project-title directory we need to get every lineEdit text: method: text()
         title_text  = self.titleInput.text()
-        owner_text  = self.ownerInput.text()
-        project_tags  = self.projectTags.text()
-        description_text  = self.descriptionInput.toPlainText()
-        status_text  = self.status_combobox.currentText()
-        priority_text = self.priorityInput.text()
 
-        # print()
-        user_home_dir = os.path.expanduser("~")
-        projectfolder = user_home_dir+"/PROJECTS"
+
         self.fileManager.create_project_folder(title_text)
 
         # getting project start and end date
@@ -190,6 +185,10 @@ class ProjectAddView(QWidget):
 
         endDate = endDateTime.date().toString('yyyy-MM-dd')
         endTime = endDateTime.time().toString('hh-mm AP')
+
+
+        end_datetime_py = cast(datetime, endDateTime.toPython())
+        logger.debug("Confirm on initial ending: %s", end_datetime_py.isoformat())
         # print("Without to String")
         # print(startDateTime.time())
 
@@ -203,25 +202,23 @@ class ProjectAddView(QWidget):
 
         if saving_message_response == QMessageBox.StandardButton.Ok:
             logger.debug("Proceeding to save project data")
-            self.titleInput.clear()
-            self.priorityInput.clear()
-            self.projectTags.clear()
-            self.status_combobox.setCurrentIndex(0)
-            # self.statusInput.clear()
-            self.ownerInput.clear()
-            self.descriptionInput.clear()
+
+            id = uuid.uuid5(uuid.NAMESPACE_DNS, title_text).hex
+            
             project_dictionary = {
                 "userId": self.user_id,
-                "project_title": title_text,
-                "project_owner": owner_text,
-                "project_tags": project_tags,
-                "project_description": description_text,
-                "project_status": status_text,
-                "project_priority": priority_text,
+                "project_id": id,
+                "project_title": self.titleInput.text(),
+                "project_owner": self.ownerInput.text(),
+                "project_tags": self.projectTags.text(),
+                "project_description": self.descriptionInput.toPlainText(),
+                "project_status": self.status_combobox.currentText(),
+                "project_priority": self.priorityInput.text(),
                 "project_start_date":startDate,
                 "project_start_time":startTime,
                 "project_end_date":endDate,
-                "project_end_time":endTime
+                "project_end_time":endTime, 
+                "initial_project_end_date_time":f"{end_datetime_py.isoformat()}"
             }
             logger.debug("new project dictionary: %s", project_dictionary)
 
@@ -229,6 +226,12 @@ class ProjectAddView(QWidget):
             operation_status = self.fileManager.write_project_details(title_text, project_dictionary)
             if type(operation_status) is bool:
                 if operation_status:
+                    self.titleInput.clear()
+                    self.priorityInput.clear()
+                    self.projectTags.clear()
+                    self.status_combobox.setCurrentIndex(0)
+                    self.ownerInput.clear()
+                    self.descriptionInput.clear()
                     QMessageBox.information(                                                  
                         self,                                                             
                         "Information",                                                    

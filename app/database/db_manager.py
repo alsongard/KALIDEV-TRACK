@@ -54,7 +54,7 @@ class DatabaseManager():
 
         try:
             client = AsyncMongoClient(
-                mongo_url, ServerSelectionTimeoutError=timeout_ms
+                mongo_url, timeoutMS=timeout_ms
             )
         except (ConfigurationError, InvalidURI) as e:
             raise ConnectionError(f"Invalid MongoDB connection string: {e}") from e

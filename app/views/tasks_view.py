@@ -15,7 +15,7 @@ Exports:
 """
 
 
-from PySide6.QtWidgets import QLayout, QMessageBox, QTableView, QHBoxLayout, QGridLayout, QLineEdit ,QPushButton, QSizePolicy, QGroupBox, QFrame, QWidget, QApplication, QMainWindow, QLabel,QVBoxLayout, QScrollArea
+from PySide6.QtWidgets import QComboBox, QLayout, QMessageBox, QTableView, QHBoxLayout, QGridLayout, QLineEdit ,QPushButton, QSizePolicy, QGroupBox, QFrame, QWidget, QApplication, QMainWindow, QLabel,QVBoxLayout, QScrollArea
 from  PySide6 import QtCore
 from PySide6.QtCore import Qt, Signal
 import sys
@@ -24,6 +24,7 @@ import sys
 from app.utils.file_operations import FileManager
 from app.models.tasks_table_model import TaskTableModel
 from app.views.create_tasks_widget import CreateTaskWidget
+
 from functools import partial   
 
 import logging
@@ -177,6 +178,9 @@ class TaskViewWidget(QWidget):
                 self.model = TaskTableModel(item["subtasks"], myHeaderData=self.header_data) # we set data to the entire subtasks array.
                 self.subtasks_model_array.append(self.model) # we then append this model to model_array, which means it holds the entire subtasks for a phase
                 self.phaseTable.setModel(self.model)
+                for row in range(self.model.rowCount()):
+                    self._install_status_combo(self.phaseTable, self.model, row)
+
                 self.phaseTable.resizeColumnsToContents()
 
                 self.phaseLayout.addWidget(self.phaseTable)
@@ -435,7 +439,28 @@ class TaskViewWidget(QWidget):
                 buttons=QMessageBox.StandardButton.Ok   
             )
 
+    def _install_status_combo(self, table, model, row):
+        """
+        Method _install_status_combo attaches a QComboBox to row's status cell, synced to the model
+        """
 
+        combo = QComboBox()
+        combo.addItems(["Pending", "In Progress", "Done"])
+
+        combo.setAutoFillBackground(True) # prevent model text display
+        
+        idx_model = model.index(row, 2)
+        current = model.data(model.index(row, 2), Qt.ItemDataRole.DisplayRole) or "Pending"
+        idx = combo.findText(current)
+        if idx >= 0:
+            combo.setCurrentIndex(idx)
+
+        combo.currentTextChanged.connect(
+            lambda text, r=row, m=model:
+            m.setData(m.index(r,2), text, Qt.ItemDataRole.EditRole)
+        )
+
+        table.setIndexWidget(idx_model, combo)
 
 # project_name = "KALIDEV-track"
 

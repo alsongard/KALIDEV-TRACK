@@ -12,6 +12,7 @@ Exports:
 import logging
 from send2trash import send2trash
 import json, os, tempfile
+import uuid
 from rich.logging import RichHandler
 from pathlib import Path
 import shutil
@@ -77,16 +78,19 @@ class FileManager():
                         # list files and directories
                         get_all_files_dirs = os.listdir(os.path.join(app_project_folder,item))
                         # print(get_all_files_dirs)
-                        for item in get_all_files_dirs:
-                            if os.path.isfile(os.path.join(project_folder_path, item)):
+                        for item in get_all_files_dirs: 
+                            if os.path.isfile(os.path.join(project_folder_path, item)):  # project_data.json | project_task.json
                                 # print(f"Project Dir: {project_folder_path} and Found file: {item}") # Found file: project_data.json
                                 logger.debug("Project directory: %s and found file %s", project_folder_path, item)
                                 if item == "project_data.json":
                                     # print('Success in founding project_data.json') # testing:working
     
                                     # read the data in the file: json files
-                                    data = self._read_json(os.path.join(project_folder_path, item), {})
                                     
+
+                                    # data = self._read_json(os.path.join(project_folder_path, item), {})
+                                    # data = self._ensure_project_id(os.path.join(project_folder_path, item))
+                                    data = self._ensure_project_id(project_folder_path)
                                     if len(data.keys()) == 0:
                                         continue
 
@@ -186,33 +190,72 @@ class FileManager():
             raise
 
 
-    def _read_json(self, mypath:str, fallback): 
+    def _read_json(self, mypath: str, fallback):
         """
-        Method _read_json is used to read project_data.json files safely. Handles errors gracefully while reading.
+        Pure read. Returns `fallback` if the file is missing, corrupt or unreadable.
+        Recovers from `.bak` if a corrupt file is found and a backup exists.
         """
-        # logger.info("Method _read_json executing")
         path = Path(mypath)
-        # logger.debug("Project path: %s", path)
         try:
-            with open(path,"r", encoding="utf-8") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except FileNotFoundError:
-            return fallback 
+            return fallback
         except json.JSONDecodeError as e:
-            logger.error("Corrupt JSON in %s: %s (line %s, col %s)", path, e.msg, e.lineno, e.colno)
-            
-            # try reading the backup
-            bak = path.with_suffix(path.suffix + ".bak")
+            logger.error("Corrupt JSON in %s: %s (line %s, col %s)",
+                        path, e.msg, e.lineno, e.colno)
+            bak = path.with_name(path.name + ".bak")
             if bak.exists():
                 try:
-                    with open(bak, "r", encoding="utf-8") as f:
-                        return json.load(f)
+                    data = json.loads(bak.read_text(encoding="utf-8"))
+                    logger.warning("Recovered %s from %s", path, bak)
+                    return data
                 except json.JSONDecodeError:
-                    logger.error("Backup %s is also corrupt", bak)    
+                    logger.error("Backup %s is also corrupt", bak)
             return fallback
-        except OSError as err:
-            logger.error("Could not read %s: %s", path, err)
+        except OSError as e:
+            logger.error("Could not read %s: %s", path, e)
             return fallback
+
+
+    def _ensure_project_id(self, project_dir: str) -> dict:
+        """
+        Ensure a project's files have a matching project_id.
+
+        Reads project_data.json (in `project_dir`). If it has no project_id,
+        a UUID is generated and written back to project_data.json and
+        project_task.json (if present). Returns the (possibly updated)
+        project_data dict.
+        """
+        data_path  = f"{project_dir}/project_data.json"
+        tasks_path = f"{project_dir}/project_task.json"   # keep consistent with the rest of the app
+
+        project_data = self._read_json(data_path, fallback={})
+        if not project_data: # will be commented later
+            return project_data                           # missing or unreadable
+
+        if project_data.get("project_id"):
+            return project_data                           # already migrated
+
+        title = project_data.get("project_title")
+        if not title:
+            logger.warning("Skipping migration for %s: no project_title", data_path)
+            return project_data
+
+        new_id = uuid.uuid5(uuid.NAMESPACE_DNS, title).hex
+        project_data["project_id"] = new_id
+        self._write_json_atomic(Path(data_path), project_data)
+        logger.info("Migrated %s → project_id=%s", data_path, new_id)
+
+        # migrate the tasks file too, if it exists
+        if Path(tasks_path).is_file():
+            tasks = self._read_json(tasks_path, fallback={})
+            if tasks and not tasks.get("project_id"):
+                tasks["project_id"] = new_id
+                self._write_json_atomic(Path(tasks_path), tasks)
+                logger.info("Migrated %s → project_id=%s", tasks_path, new_id)
+
+        return project_data
 
 
     def write_project_details(self, project_name, data) -> bool:

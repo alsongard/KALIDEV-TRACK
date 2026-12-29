@@ -288,9 +288,7 @@ class FileManager():
             return False
 
 
-
-
-    def create_project_task_file(self, project_name):
+    def create_project_task_file(self, project_name, the_project_id):
         """
         Method create_project_task_file is used to create a project_task.json file in project directory in APP_FOLDER
 
@@ -304,7 +302,8 @@ class FileManager():
             return False
         new_tasks_dictionary = {
             "project": project_name,
-            "phases" : []
+            "project_id": the_project_id,
+            "phases" : []  
         }
 
         file_path = project_path_folder + "/project_task.json" 
@@ -316,8 +315,7 @@ class FileManager():
             logger.debug("Error creating project_task file: %s", file_path)
         
 
-
-    def read_project_task_file(self, project_name):
+    def read_project_task_file(self, project_name, project_id):
         """
         Load a project's task file from disk into memory.
 
@@ -331,13 +329,18 @@ class FileManager():
             Name of the project. Resolves to the directory
             ``PROJECTS/<project_name>/`` under the app data folder.
 
+            project_id (str):
+            Unique key from project_info used as a Foreign key
+            in phase data
+
         Returns:
             dict: A dictionary with the following. 
             
             .. code-block:: python
 
                 {
-                    "project": str, # name of the project
+                    "project": str, # name of the project, 
+                    "project_id": str, # uuid5() generated secret key
                     "phases: [ # a list of dictionary , with the dictionary having the following 
                         {
                             "phase name": str, # name of the phase
@@ -373,6 +376,13 @@ class FileManager():
         """
         
         logger.info("read_project_task_file method executed")
+        # need to add checker for checking if project_id not exist, however this is countered by _ensure_project_id as to access
+        # projects tasks one must access project_info first
+        # if project_id is None: 
+        #     logger.debug("project_id cannot be empty")
+        #     return 
+
+
         task_data = {}
         project_dir = self.app_folder + "/" + project_name
         logger.debug("project_dir : %s", project_dir)
@@ -391,15 +401,15 @@ class FileManager():
             else:
                 logger.debug("file project_task.json does not exist in: %s", file_name)
                 # create project_taskf_file
-                self.create_project_task_file(project_name)
-                return task_data
-
-
-            
-        
-        
+                self.create_project_task_file(project_name, project_id)
+                return {
+                    "project": project_name,
+                    "project_id": project_id,
+                    "phases" : []  
+                }
         # if (len(task_data) > 0): # using len  on dictionary to check key properties if it's zero task file is empty
         return task_data 
+
 
     def read_single_project_data(self, project_name) -> dict:
         """
@@ -411,6 +421,7 @@ class FileManager():
         Returns:
             A dictionary with the following keys:
                 - userId (str)
+                - project_id (str)
                 - project_title (str)
                 - project_owner (str)
                 - project_tags (str)
@@ -489,6 +500,7 @@ class FileManager():
             return True # show status of above operation: success
         else:
             return False # show status of above operation: false
+
 
     def delete_project(self, project_name) -> bool:
         """

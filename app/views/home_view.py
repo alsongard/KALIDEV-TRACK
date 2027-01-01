@@ -84,7 +84,7 @@ class HomeAppView(QMainWindow):
 		self.w = None
 		self.project_views = None
 		self.project_edit_view = None
-		self.sychronize_view = None
+		self.synchronize_view = None
 		self.help_view =None
 		self.task_view = None
 		self.ai_assistant_view = None
@@ -134,10 +134,10 @@ class HomeAppView(QMainWindow):
 		self.manage_project_action.triggered.connect(self.open_manage_project_view)
 		file_menu.addAction(self.manage_project_action)
 
-		sychronize_action = QAction("Sychronize Project", self)
-		sychronize_action.setCheckable(True)
-		sychronize_action.triggered.connect(self.open_sychronization_backup_page)
-		file_menu.addAction(sychronize_action)
+		self.synchronize_action = QAction("Sychronize Project", self)
+		self.synchronize_action.setCheckable(True)
+		self.synchronize_action.triggered.connect(self.open_sychronization_backup_page)
+		file_menu.addAction(self.synchronize_action)
 
 		# exit action
 		exit_action = QAction("Exit", self)
@@ -234,21 +234,30 @@ class HomeAppView(QMainWindow):
 		# self.addTaskBtn = QPushButton("Add Task For Project")
 		self.viewProjectBtn = QPushButton("Manage Projects")
 		# self.editProjectBtn = QPushButton("Edit Project")
-		self.sychronizeBtn = QPushButton("Sychronize")
+		self.synchronizeBtn = QPushButton("Sychronize")
 		self.exitApp = QPushButton("ExitApp")
 		self.ai_assistant = QPushButton("AI Assistant")
 		self.performanceBtn = QPushButton("Projects Analysis")
 		self.helpBtn = QPushButton("Help")
 
-		myButtons = [self.settingBtn, self.homeButton, self.helpBtn, self.performanceBtn,  self.newProjectBtn,  self.viewProjectBtn, self.sychronizeBtn, self.exitApp, self.ai_assistant]
+		myButtons = [self.settingBtn, self.homeButton, self.helpBtn, self.performanceBtn,  self.newProjectBtn,  self.viewProjectBtn, self.synchronizeBtn, self.exitApp, self.ai_assistant]
 		for button in myButtons:
 			button.setCheckable(True)
-			button.setStyleSheet("text-align: left; padding: 5px;")
+			button.setStyleSheet("""
+				QPushButton {
+					text-align: left;
+					padding: 5px;
+				}
+				QPushButton::checked{
+					background:rgb(255, 0, 0); 
+					color: white;
+				}
+			""")
 
 
 		self.newProjectBtn.clicked.connect(self.open_new_project_view)
 		self.viewProjectBtn.clicked.connect(self.open_manage_project_view)
-		self.sychronizeBtn.clicked.connect(self.open_sychronization_backup_page)
+		self.synchronizeBtn.clicked.connect(self.open_sychronization_backup_page)
 		self.settingBtn.clicked.connect(self.open_settings_view)
 		self.ai_assistant.clicked.connect(self.open_ai_asistant_view)
 		self.performanceBtn.clicked.connect(self.open_project_analysis_view)
@@ -262,7 +271,7 @@ class HomeAppView(QMainWindow):
 		fastActionView.addWidget(self.ai_assistant)
 		fastActionView.addWidget(self.performanceBtn)
 		# fastActionView.addWidget(self.editProjectBtn)
-		fastActionView.addWidget(self.sychronizeBtn )
+		fastActionView.addWidget(self.synchronizeBtn)
 		fastActionView.addWidget(self.helpBtn)
 		fastActionView.addWidget(self.settingBtn)
 		fastActionView.addWidget(self.exitApp)
@@ -643,36 +652,46 @@ class HomeAppView(QMainWindow):
 			self.collapse_notification_sidebar.setText("Collapse Notification Sidebar")
 
 
-	def open_new_project_view(self, checked):  # using checked to set view
+	def open_new_project_view(self, checked):  # using checked to set view # the boolean value changed when clicking the button
 		"""
 		Method open_new_project_view is used to open ProjectAddView Window (opening new projects)
 		"""
-		# print("The status for self.w is")
-		# print(self.w)
-		if checked == True:
+		logger.info("Method open_new_project_view executing")
+		logger.info("open_new_project_view(checked=%s)", checked)
+		# logger.debug("Button isChecked: %s", self.newProjectBtn.isChecked())
+		if checked:
 			if self.w is  None:
 				self.w = ProjectAddView(self.usrID)
 				self.w.closed.connect(self.handle_new_project_closed)
+				self.w.rerun.connect(self.handle_new_project_rerun)
 				self.w.show()
-		else:
+			self.new_project_action.setChecked(True)
+			self.newProjectBtn.setChecked(True)		
+		else: # checked == False
 			if self.w is not None:
 				self.w.close()
 				self.w = None
+			self.new_project_action.setChecked(False)
+			self.newProjectBtn.setChecked(False)
 
 	def handle_new_project_closed(self):
 		"""
 		Method handle_new_project_closed is a slot for the closed signal from ProjectAddView Class
 		"""
+		logger.info("Method handle_new_project_closed executing")
+		logger.debug("Button isChecked() : %s", self.newProjectBtn.isChecked() )
 		# print("The child widget `is closing : signal received")
-		if self.w is not None:
-			logger.debug("self.w is not none")
-			self.w.close()
-			self.w = None
-			self.load_projects() # this is used to run reload_projects for reading project_data.json files
-			self.newProjectBtn.setChecked(False)
-			self.new_project_action.setChecked(False)
+		# self.w.close() no-op
+		self.w = None
+		self.newProjectBtn.setChecked(False)
+		self.new_project_action.setChecked(False)
 		
-		
+	def handle_new_project_rerun(self):
+		"""
+		Method handle_new_project_rerun i used to handle the rerun signal emitted in ProjectAddView when project is saved
+		"""
+		self.load_projects() # this is used to run reload_projects for reading project_data.json files
+
 	def open_manage_project_view(self, checked):
 		"""
 		Method open_manage_project_view is used for opening the ListAllProjects View which is used for managing projects
@@ -717,21 +736,33 @@ class HomeAppView(QMainWindow):
 			self.project_edit_view = None
 
 
-	def open_sychronization_backup_page(self):
+	def open_sychronization_backup_page(self, checked):
 		"""
 		Method open_sychronization_backup_page is used open SynchronizeProjectList QWidget window used for backing up the users projects
+		Slot function to self.synchronizeBtn and self.synchronize_action 
 		"""
-		if self.sychronize_view is None:
-			self.sychronize_view = SynchronizeProjectList()
-			self.sychronize_view.show()
+		logger.info("Method open_synchronization_backup_page executing")
+		if checked: # it's true
+			if self.synchronize_view is None:
+				self.synchronize_view = SynchronizeProjectList()
+				self.synchronize_view.closed.connect(self.handle_synchronize_closed_signal)
+				self.synchronize_action.setChecked(True)
+				self.synchronize_view.show()
+		else:
+			if self.synchronize_view is not None:
+				self.synchronize_view.close()
+				self.synchronize_action.setChecked(False)
+				self.synchronize_view = None
 
 	def handle_synchronize_closed_signal(self):
 		"""
 		Method handle_synchronize_closed_signal is a slot function for the closed signal from SynchronizeProjectList
 		"""
-		if self.sychronize_view is not None:
-			self.sychronize_view.close()
-			self.sychronize_view = None
+		if self.synchronize_view is not None:
+			self.synchronize_view.close()
+			self.synchronize_view = None
+			self.synchronize_action.setChecked(False)
+			self.synchronizeBtn.setChecked(False)
 
 
 	def open_single_project_editor(self, row):
@@ -796,8 +827,8 @@ class HomeAppView(QMainWindow):
 				self.project_views.close() # close the view projects page
 			if self.project_edit_view is not None:
 				self.project_edit_view.close() # close the edit project page
-			if self.sychronize_view is not None:
-				self.sychronize_view.close() # close the sychronization backup page
+			if self.synchronize_view is not None:
+				self.synchronize_view.close() # close the sychronization backup page
 			if self.edit_single_project is not None:
 				self.edit_single_project.close()
 
